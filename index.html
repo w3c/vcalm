@@ -3666,6 +3666,7 @@ sequenceDiagram
   end
   W->>I: Get available interaction protocols
   Note left of I: GET https://issuer.example/interactions/456?iuv=1
+  I->>I: Execute any custom business logic, including potentially creating exchanges to return in the next step.
   I->>W: Return interaction protocols
   Note left of I: (VCALM, OID4VP, NFC, Bluetooth, etc.)
   W->>W: Select appropriate protocol
