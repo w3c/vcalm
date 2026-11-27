@@ -943,7 +943,7 @@ components:
           description: The ID of the credential template.
         type:
           type: string
-          description: The type of credential template.
+          description: The type of credential template (e.g., "jsonata").
           example: jsonata
         template:
           type: string
