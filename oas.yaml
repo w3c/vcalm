@@ -414,7 +414,7 @@ paths:
         - networkAuth: []
         - oAuth2: []
         - zCap: []
-      summary: Deletes a credential or verifiable credential by ID.
+      summary: Deletes a credential or verifiable credential by ID. This ID should be the URL encoding of the ID that is resolved from the <code>options.credentialId</code> specification in the <a href="#issue-credential">issuance endpoint<a href="#issue-credential">.
       x-expectedCaller:
         - Issuer Coordinator
         - Holder Coordinator
