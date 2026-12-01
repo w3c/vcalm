@@ -1,0 +1,121 @@
+# Registry for the VCALM threat model.
+#
+# This file defines:
+#   - categories: the threat categories (from the W3C Threat Modeling
+#     Guide) and the threat definition files belonging to each, in display
+#     order, resolved relative to this file's directory;
+#   - elements:   display labels for the data flow diagram elements
+#     defined in the Dictionary section of index.html.
+#
+# Unlike the purely positional numbering used by some threat models, each
+# threat file here carries an explicit `id` (T1, T2, ...) and each response
+# an explicit `id` (R1, R2, ...). These are preserved from the original
+# threat model so that threat and response numbers stay stable; responses
+# shared between threats keep the same ID in each threat.
+#
+# To add a threat: create a new YAML file following the pattern of the
+# existing threat files, give it the next unused `id`, name it after the
+# threat, and add its filename to the appropriate category below.
+
+categories:
+  - name: Target Threats
+    id: threat-model-target-threats
+    threats:
+      - dos-attacks-against-public-coordinator-endpoints.yaml
+      - attacker-guesses-exchange-url.yaml
+      - issuance-information-stored-long-term.yaml
+      - stolen-authorization-tokens.yaml
+      - leaking-information-due-to-status-list-vc-updates.yaml
+      - interaction-urls-leak-personal-ips.yaml
+      - dos-for-exchange-state-polling.yaml
+  - name: Implementation Threats
+    id: threat-model-implementation-threats
+    threats:
+      - attacker-bypasses-internal-security-to-issue-vc-to-attacker.yaml
+      - interaction-urls-with-origins-that-do-not-match-coordinator-origin.yaml
+      - wrong-authorization-scope.yaml
+      - reusing-presentation-challenges-vs-allowing-network-resiliency.yaml
+      - invalid-assignment-or-overallocation-of-status-list-indexes.yaml
+      - too-many-status-lists-created-for-too-small-of-a-population.yaml
+      - protocol-confusion-when-multiple-protocol-options-are-available.yaml
+      - exchange-state-leaked-to-coordinator-frontend.yaml
+      - misconfigured-component-instance.yaml
+      - failure-to-validate-verifier-results-and-semantic-contexts.yaml
+      - workflow-variables-allow-workflow-template-to-be-misused.yaml
+      - verifier-phones-home-about-specific-verifiable-credential.yaml
+      - unknown-proof-types.yaml
+      - interaction-url-does-not-use-https.yaml
+      - deletion-request-only-results-in-partial-deletion-of-credential.yaml
+      - mishandled-status-information-upon-credential-deletion-breaks-verification.yaml
+      - large-payload-triggers-denial-of-service-dos.yaml
+      - improper-credential-validation-leads-to-security-vulnerabilities.yaml
+  - name: External Threats
+    id: threat-model-externnal-threats
+    threats:
+      - issuer-authentication-leads-to-incorrect-vc-being-issued-to-attacker.yaml
+      - interaction-url-leads-to-attacker-controlled-website.yaml
+      - holder-shares-credential-with-attacker-for-the-purposes-of-replaying-the-credential.yaml
+      - use-of-protocol-to-centralize-digital-credentials-ecosystem-and-lockout-competition.yaml
+      - interaction-url-read-from-qr-code-is-opened-by-unexpected-or-malicious-application.yaml
+      - ecosystem-gatekeeping-in-the-name-of-security-or-privacy.yaml
+      - shoulder-surfed-interaction-url-enables-cross-device-pickup.yaml
+      - unintended-data-leak-due-to-third-party-processing.yaml
+      - malicious-entity-acts-on-behalf-of-incapable-party.yaml
+      - credential-deletion-violates-legal-regulation.yaml
+  - name: Dependency Threats
+    id: threat-model-dependency-threats
+    threats:
+      - revocation-list-unavailable.yaml
+      - callback-urls-during-workflows-slow-to-respond.yaml
+
+elements:
+  E1: "E1: Holder"
+  P1: "P1: Holder Coordinator Process"
+  P2: "P2: Holder Browser Process"
+  P3: "P3: Holder Service Process"
+  P4: "P4: Coordinator Process"
+  P5: "P5: Workflow Service Process"
+  P6: "P6: Verifier Service Process"
+  P7: "P7: Issuer Service Process"
+  P8: "P8: Utopia Status Service Process"
+  P9: "P9: Newtopia Status Service Process"
+  F0: "F0: Open website"
+  F1: "F1: Get new credential"
+  F2: "F2: Create exchange"
+  F3: "F3: Offer interaction"
+  F4: "F4: Select wallet"
+  F5: "F5: Hand off interaction"
+  F6: "F6: Fetch protocols"
+  F7: "F7: Start exchange"
+  F8: "F8: Request EMT credential"
+  F9: "F9: Retrieve candidate credentials"
+  F10: "F10: Request consent select credential"
+  F11: "F11: Request VP"
+  F12: "F12: Present credential"
+  F13: "F13: Verify"
+  F14: "F14: Check status"
+  F15: "F15: Verification results"
+  F16: "F16: Request issuance"
+  F17: "F17: Create list"
+  F18: "F18: Return credential"
+  F19: "F19: Issued credential as VP"
+  F20: "F20: Store credential"
+  F21: "F21: Redirect back to origin"
+  F22: "F22: Follow redirect"
+  F23: "F23: Poll for exchange state"
+  D1: "D1: EMT Credential"
+  D2: "D2: Interaction URL"
+  D3: "D3: Incident Activation Credential"
+  D4: "D4: Protocol Object"
+  D5: "D5: EMT Credential VPR"
+  D6: "D6: EMT Credential VP"
+  D7: "D7: Incident Activation Credential VP"
+  D8: "D8: Redirect URL"
+  D9: "D9: Incident Activation Exchange URL"
+  D10: "D10: Incident Activation Credential Status List"
+  C1: "C1: Holder Device"
+  C2: "C2: Holder Browser"
+  C3: "C3: Holder Coordinator"
+  C4: "C4: Holder Backend"
+  C5: "C5: State of Utopia Incident Command Software"
+  C6: "C6: State of Newtopia Software"
