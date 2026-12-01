@@ -3844,11 +3844,17 @@ object MUST be set to `false`; if no errors are included, it MUST be set to
     <p>This section provides useful internationalization guidance for practitioners implementing this specification.</p>
 
     <section>
-      <h3>Language Localization</h3>
+      <h3>Localization</h3>
       <p>
-        A client can signal to a VCALM service that it would like to receive data in a particular language from one of the HTTP APIs defined in this specification by including the Accept-Language header in their request.
-        Service implementers are encouraged to support this localization mechanism for languages that are predominant in the regions where they expect their constituents to reside.
-        Nonetheless, clients are advised to handle data returned in an unexpected language, as inclusion of the Accept-Language header does not guarantee that the server will respond in a requested language, an extant risk that exists across the web today, predating the publication of this specification.
+        A VCALM service can support different languages by providing multiple [=language value objects=]
+        or by negotiating the language to be used via one of the HTTP APIs defined in this specification.
+        Most commonly, the client will include an <code>Accept-Language</code> header in the request,
+        per [[?RFC9110]], to signal the client's language preferences.
+      </p>
+      <p>
+        Clients cannot assume that a given <code>Accept-Language</code> header will result in any specific language, including any of the languages requested.
+        Language and direction metadata SHOULD be exposed to callers or used in rendering [=language value objects=] for display. Clients will need to select
+        an appropriate default language value when the languages returned do not match the client's language preferences.
       </p>
     </section>
   </section>
