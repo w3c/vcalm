@@ -19,11 +19,11 @@ components:
           type: string
           description: URL identifying the type of problem.
         title:
-          type: string
-          description: Short but specific human-readable string for the problem.
+          type: object
+          description: Short but specific human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> for the problem. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization.)
         detail:
-          type: string
-          description: Longer human-readable string for the problem.
+          type: object
+          description: Longer human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> for the problem. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization.)
       example: { 
         "type": "https://www.w3.org/TR/vc-data-model#PARSING_ERROR", 
         "title": "PARSING_ERROR", 
