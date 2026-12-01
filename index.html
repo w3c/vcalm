@@ -1353,8 +1353,8 @@ to delete such a [=verifiable credential=]; for instance, an [=issuer=] might
 need to do so because of regulatory requirements such as
 <a href="https://en.wikipedia.org/wiki/Right_to_be_forgotten">
 the right to be forgotten</a>. See the sections on
-Partial Deletion and
-Deletion Violates Legal Regulation
+<a href="https://www.w3.org/TR/vcalm-threat-model-1.0/#t36-deletion-request-only-results-in-partial-deletion-of-credential">Partial Deletion</a> and
+<a href="https://www.w3.org/TR/vcalm-threat-model-1.0/#t37-credential-deletion-violates-legal-regulation">Deletion Violates Legal Regulation</a>
 for additional considerations related to the removal of [=verifiable
 credentials=] from systems.
         </p>
@@ -3373,8 +3373,8 @@ A displayed [=interaction QR Code=] is readable by anyone with line of sight,
 and initiating an [=exchange=] requires no authorization beyond the exchange
 URL, so an observer can complete the exchange with their own wallet before
 the user who has displayed the [=interaction QR Code=]. See
-T41:
-Shoulder-Surfed Interaction URL Enables Cross-Device Pickup, which
+<a href="threat-model/index.html#shoulder-surfed-interaction-url-enables-cross-device-pickup">T41:
+Shoulder-Surfed Interaction URL Enables Cross-Device Pickup</a>, which
 recommends preferring pickup on the device already running the [=holder
 coordinator=], confirming receipt afterwards, and confirming at presentation time
 whether the presenter is the [=subject=] or otherwise intended presenter. Where
@@ -3393,15 +3393,15 @@ wallet is not recommended as a remedy. It costs every interaction usability to
 address a case that arises only where the screen is observable; it creates additional
 complexity and state management for websites and wallets; and it does not close
 the gap, since software on the device can still intercept the handoff
-(T13:
+(<a href="threat-model/index.html#interaction-url-read-from-qr-code-is-opened-by-unexpected-or-malicious-application">T13:
 Interaction URL Read from QR Code is Opened by Unexpected or Malicious
-Application). Doing so requires distinguishing approved wallets from
+Application</a>). Doing so requires distinguishing approved wallets from
 unapproved ones, with the effects described in
-T12:
+<a href="threat-model/index.html#use-of-protocol-to-centralize-digital-credentials-ecosystem-and-lockout-competition">T12:
 Use of Protocol to Centralize Digital Credential Ecosystem and Lock Out
-Competition and
-T29:
-Ecosystem Gatekeeping in the Name of Security or Privacy.
+Competition</a> and
+<a href="threat-model/index.html#ecosystem-gatekeeping-in-the-name-of-security-or-privacy">T29:
+Ecosystem Gatekeeping in the Name of Security or Privacy.</a>
         </p>
 
       </section>
