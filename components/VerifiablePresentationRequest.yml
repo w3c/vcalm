@@ -32,8 +32,8 @@ components:
                 description: For QueryByExample queries, specifies the credential request details.
                 properties:
                   "reason":
-                    type: string
-                    description: A human-readable explanation for why the credential is being requested.
+                    type: object
+                    description: A human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> explaining why the credential is being requested. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization.)
                   "example":
                     type: object
                     description: An example of the credential being requested.
