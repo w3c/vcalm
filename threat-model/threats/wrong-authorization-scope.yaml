@@ -1,0 +1,22 @@
+id: T9
+name: Wrong Authorization Scope
+summary: >-
+  Access tokens contain overly wide authorization permission settings,
+  allowing a compromised unprivileged sub-component to invoke unintended
+  functions.
+description: >-
+  Access tokens contain overly wide authorization permission settings,
+  allowing a compromised unprivileged sub-component to invoke unintended
+  functions.
+elements: [P3, P5, P6, P7, P8, P9]
+tags: [security]
+taxonomyName: STRIDE
+taxonomyClass: Elevation of Privilege
+response:
+  - id: R4
+    name: Granular Least Privilege Scoping
+    type: Reduce
+    description: >-
+      Enforce explicit, fine-grained access control scopes combined with
+      server-side validation rules to verify the identity and permission
+      layout of any invoking resource via object capabilities.
