@@ -1,0 +1,30 @@
+id: T31
+name: Unintended Data Leak Due to Third Party Processing
+summary: >-
+  A third party service used by an issuer or verifier to process data during a
+  workflow becomes a potential data leak risk, as it may aggregate data across
+  the issuers or verifiers using it.
+description: >-
+  An issuer or verifier may make use of a third party service to process some
+  data during an issuance or verification workflow. This third party service
+  becomes a potential data leak risk as it may be able to aggregate across
+  different issuers or verifiers using its services.
+elements: [P4]
+tags: [privacy]
+taxonomyName: STRIDE
+taxonomyClass: Information Disclosure
+response:
+  - id: R46
+    name: Minimize Data Sent to Third Party Services
+    type: Reduce
+    description: >-
+      Sending only data necessary for a third party service to perform its
+      intended function limits the ability of the service, maliciously or via
+      attacks on said service, to reveal unintended data.
+  - id: R47
+    name: Appropriate Legal Contracts
+    type: Transfer
+    description: >-
+      When making use of a third party service, having appropriate legal
+      contracts in place around the usage of the data sent to the service
+      allows issuers and verifiers to have recourse should data leaks occur.

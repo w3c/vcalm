@@ -4,76 +4,141 @@ A ReSpec rendering library for threat models
 
 # Use 
 
-To use this library, add the library files to your repo, then add threat
-definition files, and finally update your spec's HTML to use them.
+This threat model is rendered by ReSpec from YAML threat definition files.
+Each threat lives in its own YAML file in the `threats` folder, and
+`threats/outline.yaml` lists which threats appear and in what order. To change
+the threat model you edit those YAML files; `index.html` does not need to
+change when threats are added, removed, or reordered.
 
-## Library Files
+## Files
 
-The library files you'll want to add:
+In the `threats` folder:
 
-1. `threats/threat-model.js` the JavaScript that handles parsing the threats and
-   rendering them in the spec.
-2. `threats/threat-model.css` the CSS file that handles the layout for the
-   threats and table of contents. 
+1. `outline.yaml` the registry of threat categories, the threat files in each
+   category, and the display labels for the data flow diagram elements.
+2. `<threat-name>.yaml` one file per threat (for example,
+   `attacker-guesses-exchange-url.yaml`).
+3. `threat-model.js` the JavaScript that loads the YAML files and renders the
+   threats in the spec.
+4. `js-yaml.min.js` the YAML parser used by `threat-model.js`.
+5. `threat-model.css` the CSS file that handles the layout for the threats
+   and table of contents.
 
-## Threat Definition Files
+You should not need to edit `threat-model.js`, `js-yaml.min.js`, or
+`threat-model.css` to add or change threats.
 
-The threat definition files you'll want to add:
-1. Individual `threat.js` files (in the `threats` folder in the example) as
-   described in the example spec.
-2. `threats/outline.js` This defines the categories for organizing both the
-   table of contents and the threat details themselves. Any number of categories
-   can be defined, with any number of threats in each, with any name for each
-   category. The outline uses just the short form ID for each threat, e.g., "T1"
-   or "T5".
+## Viewing the Threat Model
 
-## HTML updates
+The YAML files are fetched when the page renders, so `index.html` must be
+served over HTTP. Opening it from a `file://` URL fails to load the threats.
+From this folder, run:
 
-1. Add a `script` tag for `threat-model.js`. This MUST be before the Respec Config
-   block *and* the other Respec-Threats javascript tags.
-
-```html
-  <script src="threats/threat-model.js"></script> <!-- must precede the respec config-->
+```
+npx http-server -p 8080 -c-1
 ```
 
-1. Add suitable selectors for the Table of Contents and Threat Details sections
-   in the Respec Config (see example) _AND_ add `window.ThreatModel.render` to
-   the preprocessing directive. Note that the Table of Contents section
-   *MUST* have an id.
+and open http://localhost:8080/index.html. The `-c-1` option disables caching,
+so a browser refresh picks up edits to the YAML files.
 
-   ```JavaScript
-      threatModelTocSelector: "#threat-model-toc",
-      threatModelDetailsSelector: "#threat-model-details",
-      preProcess: [window.ThreatModel.render]
-   ```
+## Threat File Format
 
-1. Add a `link` tag to bring in the `threat-model.css`, e.g.,
+Each threat file has the following fields:
 
-```html
-  <link rel="stylesheet" href="threats/threat-model.css" />
+```yaml
+id: T4
+name: Attacker Guesses Exchange URL
+summary: >-
+  A short statement of the threat, usually one sentence.
+description: >-
+  The full description of the threat. Long text is written as a folded block
+  (">-"), so line breaks inside it are joined into single spaces.
+elements: [P5, F7, F12, D9]
+tags: [security]
+taxonomyName: STRIDE
+taxonomyClass: Spoofing
+response:
+  - id: R6
+    name: Name of the Response
+    type: Reduce
+    description: >-
+      How the response addresses the threat.
 ```
 
-1. Add `script` tag for the `outline.js` file
+- `id` the threat's number, shown as "T4." in the threat list and details.
+  Numbers are fixed in the file; they are not assigned by position, so moving a
+  threat in the outline does not renumber it.
+- `name` the threat's title. The threat's anchor in the rendered page is
+  derived from it (for example, `#attacker-guesses-exchange-url`), so changing
+  a name changes its link.
+- `summary` a short statement of the threat. If the description is a single
+  sentence, the summary can repeat it.
+- `description` the full description, rendered as HTML. It can contain HTML
+  markup and ReSpec references such as `[=holder=]`.
+- `elements` the IDs of the affected data flow diagram elements (E, P, F, D,
+  and C entries in the Dictionary in `index.html`). Each ID must have a label
+  under `elements` in `outline.yaml`; it renders as a link to the element's
+  definition.
+- `tags` one or more of `security`, `privacy`, and `market competition`. Each
+  has its own color in `threat-model.css`.
+- `taxonomyName` and `taxonomyClass` the taxonomy and class, for example
+  `STRIDE` and one of `Spoofing`, `Tampering`, `Repudiation`,
+  `Information Disclosure`, `Denial of Service`, or `Elevation of Privilege`.
+- `response` the list of responses to the threat. Each response has:
+  - `id` the response's number, shown as "R6.". A response that applies to
+    several threats is repeated in each threat file under the same ID.
+  - `name` the response's title.
+  - `type` the response strategy, for example `Eliminate`, `Reduce`,
+    `Transfer`, or `Accept`.
+  - `description` how the response addresses the threat, rendered as HTML.
+  - Optionally, `supportedBy` (a list of links to supporting specification
+    sections), `responsible` (a list of responsible parties), and
+    `remainingRisk` (text). These are rendered only when present.
 
-```javascript
-<script src="threats/outline.js"></script> 
+Values that contain a colon followed by a space, or that start with a quote or
+another YAML special character, must be quoted, for example:
+
+```yaml
+name: 'Example: A Name With a Colon'
 ```
 
-1. Finally, add `script` tags for each of the individual threat definition files.
-   The file names will vary in your specification, but here's the list in the example.
+## Modifying a Threat
 
-```html
-  <script src="threats/t1-imposter-websites.js"></script>
-  <script src="threats/t2-network-surveillance.js"></script>
-  <script src="threats/t3-network-corruption.js"></script>
-  <script src="threats/t4-fraudulent-certificate.js"></script>
-  <script src="threats/t5-key-compromise.js"></script>
-  <script src="threats/t6-library-compromise.js"></script>
-  <script src="threats/t7-quantum-cryptography-attacks.js"></script>
-  <script src="threats/t8-harvest-attacks.js"></script>
-  <script src="threats/t9-flawed-cryptosuite.js"></script>
-  <script src="threats/t10-the-internet-protocol-suite.js"></script>
-```
+Edit the threat's YAML file and refresh the page. If you change the threat's
+`name`, rename the file to match (see below) and update its entry in
+`outline.yaml`.
+
+## Adding a Threat
+
+1. Create a new YAML file in the `threats` folder following the format above.
+   Name the file after the threat's `name`: lowercase, with each run of
+   characters other than letters and digits replaced by a single hyphen, and
+   no leading or trailing hyphen. For example, "Issuance Request and/or
+   Delivery Made by Third Party" becomes
+   `issuance-request-and-or-delivery-made-by-third-party.yaml`.
+2. Give the threat the next unused `id`, and give each new response the next
+   unused response `id`. To reuse a response that already applies to another
+   threat, copy it with its existing ID. Check the existing files for the
+   highest numbers in use; numbers missing from the sequence may have been
+   retired, so do not reuse them.
+3. Add the filename to the `threats` list of the appropriate category in
+   `outline.yaml`. Threats appear in the order they are listed there. A threat
+   file that is not listed in `outline.yaml` is not rendered.
+4. If the threat affects a data flow diagram element that has no label under
+   `elements` in `outline.yaml`, add one, and make sure the element is defined
+   in the Dictionary in `index.html`.
+5. Serve the folder and check that the new threat renders and that ReSpec
+   reports no new errors.
+
+## Removing a Threat
+
+Remove its filename from `outline.yaml`. You can delete the file as well, or
+keep it unlisted. Do not reuse its `id`.
+
+## Categories
+
+`outline.yaml` defines the categories in display order. Each category has a
+`name`, an `id` (used as an anchor), and a `threats` list of filenames. To move
+a threat to another category, move its filename to that category's list.
 
 Note: We recommend keeping the contribution directions somewhere in your
 repository, as it will help the community contribute threats to your

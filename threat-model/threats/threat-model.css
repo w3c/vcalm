@@ -1,153 +1,176 @@
 table.visual-terminology,
-table.dfd-dictionary {
-    padding: 1em;
-    border: 1px solid black;
+table.dfd-dictionary  {
+  padding: 1em;
+  border: 1px solid black;
 }
 
 table.visual-terminology th,
 table.visual-terminology td,
 table.dfd-dictionary th,
 table.dfd-dictionary td {
-    border-bottom: 1px solid black;
+  border-bottom: 1px solid black;
     border-collapse: collapse;
-    padding: 0.5em;
+      padding: .5em;
 }
 
 table.visual-terminology tr {
-    border-collapse: collapse;
+  border-collapse: collapse;
 }
 
 table.visual-terminology th {
-    width: 11em;
-    font-weight: bold;
+  width:11em;
+  font-weight: bold;
 }
 
 table.visual-terminology td.term-def {
+
 }
 
+
 table.visual-terminology td.term-img {
-    width: 11em;
+  width: 11em;
 }
+
 
 table.dfd-dictionary {
 }
 
+
 table.dfd-dictionary td.dfd-id {
-    width: 3em;
-    font-weight: bold;
+  width: 3em;
+  font-weight: bold;
+
 }
 table.dfd-dictionary td.dfd-name {
-    width: 10em;
+  width: 10em;
 }
 table.dfd-dictionary td.dfd-type {
-    width: 6em;
+  width: 6em;
 }
 
 #threat-toc {
-    counter-reset: threat;
+  counter-reset: threat;
 }
 
 ol.threat-toc {
-    list-style: none;
+  list-style: none;
 }
 
 ol.threat-toc li::before {
-    content: "T" attr(value) ". ";
-    font-weight: bold;
+  content: "T" attr(value) ". ";
+  font-weight: bold;
 }
 
 ol.threat-toc li.section-title::before {
-    font-weight: bold;
-    counter-increment: none;
-    content: "";
+  font-weight: bold;
+  counter-increment: none;
+  content: "";
 }
 
 ol.threat-toc li.section-title {
-    font-weight: bold;
-    font-style: italic;
+  font-weight: bold;
+  font-style: italic;
 }
 
 table.threat td.threat-name span.index-link {
-    position: absolute;
-    right: 10px;
-    height: 1em;
-    font-size: small;
-    margin-top: -0.7em;
-    top: 50%;
+  position:absolute;
+  right: 10px;
+  height: 1em;
+  font-size: small;
+  margin-top: -0.7em;
+  top: 50%;
 }
 ol.threat-toc h5 {
-    margin: 0;
+  margin:0;
 }
 
 table.threat {
-    border: thin solid black;
-    border-collapse: collapse;
-    margin: 1em 0 1em 0;
-    width: 100%;
-    padding-left: 30px;
+  border: thin solid black;
+  border-collapse:collapse;
+  margin: 1em 0 1em 0;
+  width:100%;
+  padding-left:30px;
 }
 table.threat a.self-link {
-    left: -35px !important;
+  left:-35px !important;
 }
 table.threat h3,
 table.threat h4,
 table.threat h5 {
-    color: black;
-    margin: 0 0 0 -5px;
-    font-weight: bold;
-    font-style: normal;
+  color:black;
+  margin:0 0 0 -5px;
+  font-weight: bold;
+  font-style:normal;
 }
 table.threat td {
-    padding: 1em;
-    position: relative;
-    border-bottom: thin solid black;
+  padding: 1em;
+  position:relative;
+  border-bottom: thin solid black;
 }
 
 table.threat td.threat-name {
-    font-weight: bold;
-    background-color: #c9daf7;
+  font-weight:bold;
+  background-color: #c9daf7;
 }
 
 table.threat td.response-name {
-    font-weight: bold;
-    background-color: #d9ead4;
+  font-weight:bold;
+  background-color: #d9ead4;
 }
 
 table.threat td.affected-component {
-    background-color: #fff2ce;
+  background-color: #fff2ce;
 }
 table.threat span.component-entry {
-    font-weight: bold;
+  font-weight:bold;
 }
 table.threat td.analysis-taxonomy {
-    background-color: #fce5ce;
+  background-color: #fce5ce;
 }
 
 p.threatCategory {
-    font-size: larger;
-    font-weight: bolder;
-    margin: 0;
+  font-size: larger;
+  font-weight: bolder;
+  margin:0;
 }
 
-section.threatDetail {
-    visibility: hidden;
-    height: 1px;
+/* Each threat's and response's fragment identifier resolves to its heading
+   inside the table. Without a scroll margin, following a link into the
+   threat model scrolls the title off the top of the viewport. */
+table.threat h5 {
+  scroll-margin-top: 2em;
 }
 
 span.threat-tag {
-    border-radius: 8px;
-    padding: 2px 5px;
-    color: white;
-    margin: 0px 2px;
-    font-weight: normal;
-    color: black;
-    background-color: #a9c9e8;
+        border-radius: 8px;
+        padding: 2px 5px;
+        color: white;
+        margin: 0px 2px;
+        font-weight: normal;
+        color: black;
+        background-color: #a9c9e8;
 }
 
 span.threat-tag.threat-tag-security {
-    background-color: #f4a7a3;
+        background-color: #f4a7a3;
 }
 
 span.threat-tag.threat-tag-privacy {
-    background-color: #f8c49a;
+        background-color: #f8c49a;
+}
+
+span.threat-tag.threat-tag-market-competition {
+        background-color: #cfe2b4;
+}
+
+table.dictionary,
+table.dictionary th,
+table.dictionary td {
+  border: thin solid rgb(176, 176, 176);
+  border-collapse: collapse;
+  padding: 5px;
+}
+
+table.dictionary td.left {
+  width: 12em;
 }

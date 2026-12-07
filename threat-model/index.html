@@ -5,7 +5,8 @@
   <title>VCALM Threat Model</title>
   <script src="https://www.w3.org/Tools/respec/respec-w3c"
     class="remove"></script>
-  <script src="threats/threat-model.js"></script> <!-- must precede the respec config-->
+  <script src="threats/js-yaml.min.js" class="remove"></script>
+  <script src="threats/threat-model.js" class="remove"></script> <!-- must precede the respec config-->
 
 
   <script class='remove'>
@@ -22,8 +23,7 @@
       specStatus: "ED",
       noRecTrack: "true",
       maxTocLevel: 4,
-      threatModelTocSelector: "#threat-model-toc",
-      threatModelDetailsSelector: "#threat-model-details",
+      threatModelOutline: "threats/outline.yaml",
       preProcess: [window.ThreatModel.render],
 
       // W3C Candidate Recommendation information
@@ -83,46 +83,7 @@
 
 
   </script>
-  <script src="threats/outline.js"></script>
   <link rel="stylesheet" href="threats/threat-model.css" />
-  <script src="threats/t1-dos-attacks-against-public-coordinator-endpoints.js"></script>
-  <script src="threats/t2-attacker-bypasses-internal-security-to-issue-vc-to-attacker.js"></script>
-  <script src="threats/t3-interaction-urls-with-origins-that-do-not-match-coordinator-origin.js"></script>
-  <script src="threats/t4-attacker-guesses-exchange-url.js"></script>
-  <script src="threats/t5-issuance-information-stored-long-term.js"></script>
-  <script src="threats/t6-stolen-authorization-tokens.js"></script>
-  <script src="threats/t7-revocation-list-unavailable.js"></script>
-  <script src="threats/t8-issuer-authentication-leads-to-incorrect-vc-being-issued-to-attacker.js"></script>
-  <script src="threats/t9-wrong-authorization-scope.js"></script>
-  <script src="threats/t10-interaction-url-leads-to-attacker-controlled-website.js"></script>
-  <script src="threats/t11-holder-shares-credential-with-attacker-for-the-purposes-of-replaying-the-credential.js"></script>
-  <script src="threats/t12-use-of-protocol-to-centralize-digital-credentials-ecosystem-and-lockout-competition.js"></script>
-  <script src="threats/t13-interaction-url-read-from-qr-code-is-opened-by-unexpected-or-malicious-application.js"></script>
-  <script src="threats/t14-reusing-presentation-challenges-vs-allowing-network-resiliency.js"></script>
-  <script src="threats/t15-invalid-assignment-or-overallocation-of-status-list-indexes.js"></script>
-  <script src="threats/t16-too-many-status-lists-created-for-too-small-of-a-population.js"></script>
-  <script src="threats/t17-leaking-information-due-to-status-list-vc-updates.js"></script>
-  <script src="threats/t18-protocol-confusion-when-multiple-protocol-options-are-available.js"></script>
-  <script src="threats/t19-interaction-urls-leak-personal-ips.js"></script>
-  <script src="threats/t20-exchange-state-leaked-to-coordinator-frontend.js"></script>
-  <script src="threats/t21-dos-for-exchange-state-polling.js"></script>
-  <script src="threats/t22-misconfigured-component-instance.js"></script>
-  <script src="threats/t25-failure-to-validate-verifier-results-and-semantic-contexts.js"></script>
-  <script src="threats/t27-workflow-variables-allow-workflow-template-to-be-misused.js"></script>
-  <script src="threats/t28-callback-urls-during-workflows-slow-to-respond.js"></script>
-  <script src="threats/t29-ecosystem-gatekeeping-in-the-name-of-security-or-privacy.js"></script>
-  <script src="threats/t41-issuance-request-and-or-delivery-made-by-third-party.js"></script>
-  <script src="threats/t31-unintended-data-leak-due-to-third-party-processing.js"></script>
-  <script src="threats/t32-malicious-entity-acts-on-behalf-of-incapable-party.js"></script>
-  <script src="threats/t33-verifier-phones-home-about-specific-verifiable-credential.js"></script>
-  <script src="threats/t34-unknown-proof-types.js"></script>
-  <script src="threats/t35-interaction-url-does-not-use-https.js"></script>
-  <script src="threats/t36-deletion-request-only-results-in-partial-deletion-of-credential.js"></script>
-  <script src="threats/t37-credential-deletion-violates-legal-regulation.js"></script>
-  <script src="threats/t38-mishandled-status-information-upon-credential-deletion-reveals-information.js"></script>
-  <script src="threats/t39-large-payload-triggers-denial-of-service-dos.js"></script>
-  <script src="threats/t40-improper-credential-validation-leads-to-security-vulnerabilities.js"></script>
-  <script src="threats/t41-shoulder-surfed-interaction-url.js"></script>
 </head>
 
 <body>
@@ -745,9 +706,9 @@
   </section>
   <section id="threat-model-threats">
     <h2>Threats</h2>
-    <section id="threat-model-toc">
+    <section id="threat-model-toc" class="tm-toc">
     </section>
-    <section id="threat-model-details">
+    <section id="threat-model-details" class="tm-details">
     </section>
   </section>
 </body>
