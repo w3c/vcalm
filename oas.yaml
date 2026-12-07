@@ -202,6 +202,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow not found
         "500":
           description: Internal Error
   /workflows/{localWorkflowId}/exchanges:
@@ -247,6 +249,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow not found
         "500":
           description: Internal Error
   /workflows/{localWorkflowId}/exchanges/{localExchangeId}:
@@ -276,6 +280,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow or exchange not found
         "500":
           description: Internal Error
     post:
@@ -287,10 +293,7 @@ paths:
         to continue the exchange.
       tags:
         - Credentials
-      security:
-        - networkAuth: []
-        - oAuth2: []
-        - zCap: []
+      security: []
       operationId: participateInExchange
       description: Participate in an exchange. Posting an empty body will start the exchange or return what the exchange is expecting to complete the next step.
       x-expectedCaller: Anyone
@@ -314,6 +317,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow or exchange not found
         "500":
           description: Internal Error
   /workflows/{localWorkflowId}/exchanges/{localExchangeId}/protocols:
@@ -321,10 +326,7 @@ paths:
       summary: Gets the supported protocols for interacting with a specific exchange.
       tags:
         - Exchanges
-      security:
-        - networkAuth: []
-        - oAuth2: []
-        - zCap: []
+      security: []
       operationId: getSupportedProtocolsConfiguration
       description: Gets the supported protocols for interacting with a specific exchange.
       x-expectedCaller:
@@ -345,6 +347,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow or exchange not found
         "500":
           description: Internal Error
   /workflows/{localWorkflowId}/exchanges/{localExchangeId}/request:
@@ -352,10 +356,7 @@ paths:
       summary: Gets the current VPR for an exchange.
       tags:
         - Exchanges
-      security:
-        - networkAuth: []
-        - oAuth2: []
-        - zCap: []
+      security: []
       operationId: getCurrentExchangeVpr
       description: Gets the current VPR for an exchange (if available). This might be a useful endpoint for integration with the DC API. Processing this request SHOULD not advance the exchange to a new step nor perform any state-changing side effects, such as credential issuance.
       x-expectedCaller: Anyone with provided URL
@@ -370,6 +371,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GetCurrentExchangeVprResponse"
+        "404":
+          description: Workflow or exchange not found
         "500":
           description: Internal Error
   /credentials/{id}:
