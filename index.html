@@ -1902,9 +1902,11 @@ include:
             <tr>
               <td>acceptedCryptosuites</td>
               <td>
-An optional array of objects that conveys the cryptography suites among which
+An optional array that conveys the cryptography suites among which
 the [=holder=] MUST choose when generating a cryptographic proof to be
-submitted to this [=verifier=]. Each object in the
+submitted to this [=verifier=]. Each element SHOULD be an object (for backwards
+compatibility, string values MAY also be used and are to be interpreted as the
+cryptosuite name). Each object in the
 array MUST contain a property called `cryptosuite` with a value that is a
 Data Integrity cryptosuite name (or `Ed25519Signature2020` for legacy support),
 and MAY contain other properties that are specific to the cryptosuite.

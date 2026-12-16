@@ -45,15 +45,18 @@ components:
                       description: A DID Method name.
               "acceptedCryptosuites":
                 type: array
-                description: For DIDAuthentication queries, the cryptosuites among which the holder chooses when generating its proof.
+                description: For DIDAuthentication queries, the cryptosuites among which the holder chooses when generating its proof. Each element SHOULD be an object with a <code>cryptosuite</code> property (for backwards compatibility, string values MAY also be used and are to be interpreted as the cryptosuite name).
                 items:
-                  type: object
-                  required:
-                    - cryptosuite
-                  properties:
-                    "cryptosuite":
-                      type: string
-                      description: A Data Integrity cryptosuite name, or Ed25519Signature2020 for legacy support.
+                  oneOf:
+                    - type: string
+                      description: A cryptosuite name (shorthand for an object with cryptosuite).
+                    - type: object
+                      required:
+                        - cryptosuite
+                      properties:
+                        "cryptosuite":
+                          type: string
+                          description: A Data Integrity cryptosuite name, or Ed25519Signature2020 for legacy support.
               "credentialQuery":
                 type: object
                 description: For QueryByExample queries, specifies the credential request details.
