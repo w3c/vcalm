@@ -1183,6 +1183,11 @@ guidance that is to be followed when creating <a href="#conformance">conforming
 implementations</a>.
     </p>
 
+    <p class="note" title="API endpoint URL path policy">
+      Please note that every endpoint definition that contains an ID
+      in the path should be URL component encoded.
+    </p>
+
     <section>
       <h3>Component Overview</h3>
         <p>
@@ -1278,7 +1283,7 @@ This endpoint is used to issue a [=verifiable credential=].
 
         <p class="note" title="Issued credential media types">
 To issue credentials with a media type other than `application/vc` — such as
-`application/mdoc`, `application/vc+sd-jwt`,
+`application/vc+sd-jwt`,
 `application/vcb;barcode-format=qr_code`, or
 `application/vcb;barcode-format=pdf417` — an `EnvelopedVerifiableCredential`
 can be returned in the response.
@@ -1372,7 +1377,7 @@ This endpoint is used to verify a [=verifiable credential=].
 
         <p class="note" title="Verify credential media types">
 To verify credentials with a media type other than `application/vc`, such as
-`application/mdoc`, `application/vc+sd-jwt`,
+`application/vc+sd-jwt`,
 `application/vcb;barcode-format=qr_code`, or
 `application/vcb;barcode-format=pdf417` — an `EnvelopedVerifiableCredential`
 can be provided in the request.
@@ -1508,7 +1513,90 @@ this data in a [=verifiable presentation=] to the [=verifier=], protecting the
 [=verifier=] against <a data-cite="?VC-DATA-MODEL-2.0#replay-attack">replay
 attacks</a>.
           </dd>
+          <dt><dfn class="export" data-dfn-for="verifiable presentation request">acceptedEncryption</dfn></dt>
+          <dd>
+An OPTIONAL [=map=] that a [=verifier=] provides to a [=holder=] with public
+keys controlled by the [=verifier=], which the [=holder=] can use to encrypt
+the [=verifiable presentation=] response (and any contained
+[=verifiable credential=]s). Its <code>required</code> value says whether
+encryption is required. This enables an additional encryption layer for
+protocols such as the Digital Credentials API, and for device response
+formats (for example, mdoc) that require encryption independently of the
+transport. The value MUST be a [=map=] of the following form:
+            <ul>
+              <li>
+<code>required</code>: A REQUIRED boolean. If <code>true</code>, the
+[=holder=] MUST encrypt the response using one of the provided keys for
+the response to be acceptable. If <code>false</code>, the [=holder=] MAY
+send an unencrypted [=verifiable presentation=].
+              </li>
+              <li>
+<code>jwks</code>: A REQUIRED array of one or more public JSON Web Keys
+[[RFC7517]] with which the [=holder=] may encrypt the response. Private
+key material MUST NOT be included.
+              </li>
+            </ul>
+When encrypting, the [=holder=] expresses the result as an
+<code>EnvelopedVerifiablePresentation</code> (or an
+<code>EnvelopedVerifiableCredential</code> inside a presentation) whose
+<code>id</code> is a <code>data:</code> URL [[RFC2397]] with media type
+<code>application/jwt</code> carrying a JSON Web Encryption [[RFC7516]]
+compact serialization. An encrypted JWT compact serialization consists of
+five dot-delimited segments. The encrypted payload decrypts to a
+[=verifiable presentation=] or [=verifiable credential=], or to another
+enveloped object with some other media type.
+          </dd>
         </dl>
+
+        <pre class="example nohighlight" title="A VPR that accepts optionally encrypted responses">
+{
+  "query": [{
+    "type": "QueryByExample",
+    "credentialQuery": {
+      "reason": "Please present your mDL to complete age verification.",
+      "example": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2"
+        ],
+        "type": "Iso18013DriversLicense"
+      }
+    }
+  }],
+  "challenge": "f63cb0d2-760e-11f0-a2b1-67febb854a5f",
+  "domain": "verifier.example",
+  "acceptedEncryption": {
+    "required": false,
+    "jwks": [{
+      "kty": "EC",
+      "crv": "P-256",
+      "use": "enc",
+      "kid": "ex-enc-1",
+      "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+      "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM"
+    }]
+  }
+}
+        </pre>
+
+        <pre class="example nohighlight" title="An encrypted presentation response as an enveloped JWT (illustrative; the encrypted key, IV, ciphertext and tag segments are placeholders, not a valid JWE)">
+{
+  "@context": ["https://www.w3.org/ns/credentials/v2"],
+  "type": "EnvelopedVerifiablePresentation",
+  "id": "data:application/jwt,eyJhbGciOiJFQ0RILUVTIiwiZW5jIjoiQTEyOEdDTSIsImtpZCI6ImV4LWVuYy0xIn0.encryptedKey.iv.ciphertext.tag"
+}
+        </pre>
+
+        <p class="note" title="Encryption in addition to TLS">
+          Encrypting a response with <code>acceptedEncryption</code> keys does
+          not provide additional protection for a message that travels only
+          over an authenticated TLS channel to the workflow server. The public
+          keys are themselves delivered over that same channel; a break in TLS
+          authentication or confidentiality could replace those keys and
+          defeat the extra encryption. The additional layer is useful when the
+          response travels over other channels before it is submitted over
+          TLS, and when a device-response format (such as mdoc) requires
+          encryption regardless of the channels used.
+        </p>
 
       </section>
 
@@ -1524,12 +1612,15 @@ the [=verifier=].
         </p>
 
         <p>
-The `credentialQuery` property in a QueryByExample query is a single object.
+The `credentialQuery` property in a `QueryByExample` query is a single object.
 Logical "AND" and "OR" operations for combining multiple queries
 are handled through the `group` property at the query level, as described in
 Section [[[#logical-operations-in-queries]]]. Multiple queries with the same
 `group` value are processed as "AND" operations, while queries with different
-or missing `group` values are processed as "OR" operations.
+`group` values are processed as "OR" operations. For backwards compatibility,
+queries with a missing `group` value are to be processed under a shared
+`undefined` group, where each query would need to be satisfied to fulfill the
+requirements of the VPR (an "AND" operation across all such queries).
         </p>
 
         <pre class="example nohighlight" title="A Query By Example query">
@@ -1621,7 +1712,7 @@ specification; the list contains recognized issuers that are acceptable to the
             <td>
 An OPTIONAL array specifying which cryptographic proof suites the [=verifier=]
 will accept. Each element SHOULD be an object with a <code>cryptosuite</code>
-property referencing a Data Integrity cryptosuite name or <code>Ed25519Signature2020</code> for legacy
+property referencing a Data Integrity cryptosuite name or <code>Ed25519Signature2020</code> for legacy support
 (for backwards compatibility, string values MAY also be used and are to be
 interpreted as the cryptosuite name). This enables the [=holder=] to select an
 appropriate proof format. This property MAY be used independently of <code>acceptedEnvelopes</code>,
@@ -1821,7 +1912,7 @@ An optional array of objects that conveys the cryptography suites among which
 the [=holder=] MUST choose when generating a cryptographic proof to be
 submitted to this [=verifier=]. Each object in the
 array MUST contain a property called `cryptosuite` with a value that is a
-Data Integrity cryptosuite name (or `Ed25519Signature2020` for legacy),
+Data Integrity cryptosuite name (or `Ed25519Signature2020` for legacy support),
 and MAY contain other properties that are specific to the cryptosuite.
 Valid example values include:
 <ul>
@@ -1966,7 +2057,7 @@ The example below demonstrates a simple DID Authentication response.
         <p class="issue">
 Authorization Capability queries and responses might not be standardized
 at this time. This example is provided to demonstrate that verifiable
-credentials and mDLs/mdocs are not the only type of credential that can be
+credentials and mDLs/mdocs are not the only type of data that can be
 queried.
         </p>
 
@@ -1995,7 +2086,7 @@ Capabilities or "ZCAPs" in the Verifiable Presentation.
         "proofPurpose": "assertionMethod"
       }
     }],
-    challenge: "111112b24-63d9-11ea-b99f-4f66f3e4f81a"
+    "challenge": "111112b24-63d9-11ea-b99f-4f66f3e4f81a"
   }]
 }
         </pre>
@@ -2016,7 +2107,9 @@ play crucial roles in defining the path to desired data.
         <p>
 At the top-most level of the request structure, different types of queries are
 expected to be processed as "AND" operations if each one's `group` property
-is set to the same value.
+is set to the same value. All queries with a missing `group` value are to be
+processed under a shared `undefined` group, and hence, are also expected to be
+treated as the operands of an "AND" operation.
         </p>
 
         <p>
@@ -2046,9 +2139,8 @@ these conditions need to be met in order to fulfill the request.
         <h3>Nested Queries ("OR" Operation)</h3>
 
         <p>
-Within a specific query type, an "OR" operation can be applied, by either not
-specifying the `group` or providing `group` values that are different from
-one another.
+Within a specific query type, an "OR" operation can be applied by providing
+`group` values that are different from one another.
         </p>
 
         <pre class="example" title="Queries for alternate credentials where any match will succeed">
@@ -2808,6 +2900,14 @@ messages are linked to the correct request. The value of
             If the x-componentTableLink isn't updated to match the corresponding Component Table link will break.-->
         <h4>Exchange Step Callbacks</h4>
         <p>
+A workflow step can include a `callback` with a `url`. After the step executes,
+the workflow service sends information about the exchange to that URL. A
+callback is a notification. It is not a step that the exchange waits on. A
+workflow service is expected to make callbacks in a way that does not block the
+exchange, so that a callback URL that is slow, unreachable, or returns an error
+does not delay or prevent the exchange from advancing. See
+<a href="threat-model/index.html#t28-callback-urls-during-workflows-slow-to-respond">T28:
+Callback URLs During Workflows Slow to Respond</a> in the threat model.
         </p>
 
         <div class="api-detail"
@@ -3224,8 +3324,8 @@ the gap, since software on the device can still intercept the handoff
 Interaction URL Read from QR Code is Opened by Unexpected or Malicious
 Application</a>). Doing so requires distinguishing approved wallets from
 unapproved ones, with the effects described in
-<a href="threat-model/index.html#t12-use-of-protocol-to-centralize-digital-credential-ecosystem-and-lock-out-competition">T12:
-Use of Protocol to Centralize Digital Credential Ecosystem and Lock Out
+<a href="threat-model/index.html#t12-use-of-protocol-to-centralize-digital-credentials-ecosystem-and-lockout-competition">T12:
+Use of Protocol to Centralize Digital Credentials Ecosystem and Lockout
 Competition</a> and
 <a href="threat-model/index.html#t29-ecosystem-gatekeeping-in-the-name-of-security-or-privacy">T29:
 Ecosystem Gatekeeping in the Name of Security or Privacy</a>.
@@ -3527,12 +3627,12 @@ as described in Section [[[#participate-in-an-exchange]]].
         "example": {
           "@context": [
             "https://www.w3.org/ns/credentials/v2",
-            "https://www.w3.org/ns/credentials/examples/v2",
+            "https://www.w3.org/ns/credentials/examples/v2"
           ],
           "type": "StudentIdCredential",
           "credentialSubject": {
             "studentId": ""
-          },
+          }
         },
         "acceptedIssuers": [{
           "id": "did:web:university.example"
@@ -3678,6 +3778,20 @@ object MUST be set to `false`; if no errors are included, it MUST be set to
 
   </section>
 
+  <section class="appendix">
+    <h2>Internationalization Considerations</h2>
+    <p>This section provides useful internationalization guidance for practitioners implementing this specification.</p>
+
+    <section>
+      <h3>Language Localization</h3>
+      <p>
+        A client can signal to a VCALM service that it would like to receive data in a particular language from one of the HTTP APIs defined in this specification by including the Accept-Language header in their request.
+        Service implementers are encouraged to support this localization mechanism for languages that are predominant in the regions where they expect their constituents to reside.
+        Nonetheless, clients are advised to handle data returned in an unexpected language, as inclusion of the Accept-Language header does not guarantee that the server will respond in a requested language, an extant risk that exists across the web today, predating the publication of this specification.
+      </p>
+    </section>
+  </section>
+
   <section class="appendix informative">
     <h2>Threat Model</h2>
     <p>
@@ -3818,25 +3932,11 @@ Exchange State Leaked to Coordinator Frontend
 Granular internal processing states bleed out into frontend responses, revealing sensitive system execution parameters to local client scraping or cross-site threats.
         </li>
         <li value="22">
-          <a href="threat-model/index.html#t22-misconfigured-issuer-instance">
-Misconfigured Issuer Instance
+          <a href="threat-model/index.html#t22-misconfigured-component-instance">
+Misconfigured Component Instance
           </a>
           <span class="threat-tag threat-tag-security">security</span> —
-An issuer administrator misconfigures some aspect of the issuance software, whether that be the coordinator service or the workflow service related to issuing credentials, leading to false issuance or an incorrect rejection of an issuance request.
-        </li>
-        <li value="23">
-          <a href="threat-model/index.html#t23-misconfigured-status-instance">
-Misconfigured Status Instance
-          </a>
-          <span class="threat-tag threat-tag-security">security</span> —
-An incorrectly deployed status service allows unauthorized users to write unvetted status indicators or read metrics without proper authorization checks.
-        </li>
-        <li value="24">
-          <a href="threat-model/index.html#t24-misconfigured-verifier-instance">
-Misconfigured Verifier Instance
-          </a>
-          <span class="threat-tag threat-tag-security">security</span> —
-A verifier administrator misconfigures some aspect of the verification software, whether that be the coordinator service or the workflow service related to verifying credentials, leading to inaccurate or wrong verifications.
+An administrator of a holder, verifier, issuer, or workflow instance misconfigures some aspect of the software, whether that be the coordinator or service for their particular role, leading to the component misbehaving in its intended role.
         </li>
         <li value="25">
           <a href="threat-model/index.html#t25-failure-to-validate-verifier-results-and-semantic-contexts">
@@ -3844,13 +3944,6 @@ Failure to Validate Verifier Results and Semantic Contexts
           </a>
           <span class="threat-tag threat-tag-security">security</span> —
 Verification components fail to parse nested semantic outcomes (like specialized `revoked=true` fields) or blindly fetch untrusted external JSON-LD schemas, causing unexpected remote execution patterns.
-        </li>
-        <li value="26">
-          <a href="threat-model/index.html#t26-misconfigured-workflow-instance">
-Misconfigured Workflow Instance
-          </a>
-          <span class="threat-tag threat-tag-security">security</span> —
-Flaws in one or more workflows allow a user client to bypass prerequisites, jumping directly into incorrect success or failure states.
         </li>
         <li value="27">
           <a href="threat-model/index.html#t27-workflow-variables-allow-workflow-template-to-be-misused">
@@ -3896,14 +3989,11 @@ This mode of operation can be useful if there are audit requirements for all cre
 or if recovering an original credential might be a useful feature to provide but can lead to unintended persistence of records for longer than necessary.
         </li>
         <li value="38">
-          <a href="threat-model/index.html#t38-mishandled-status-information-upon-credential-deletion-reveals-information">
-Mishandled Status Information Upon Credential Deletion Lead to Holder Confusion
+          <a href="threat-model/index.html#t38-mishandled-status-information-upon-credential-deletion-breaks-verification">
+Mishandled Status Information Upon Credential Deletion Breaks Verification
           </a>
           <span class="threat-tag threat-tag-security">security</span> —
-When deleting a verifiable credential, handling of its status information needs to be considered.
-Some use cases might call for deletion of a particular verifiable credential to also set the revocation and suspension bits of that verifiable credential,
-such that any sort of status check for the deleted credential fails and use of the credential is halted without the knowledge of the holder.
-This can lead to frustration and confusion when the holder attempts to use the credential for what they deem to be a valid purpose.
+When deleting a verifiable credential, handling of its status information needs to be considered. For instance, some use cases might call for the revocation and suspension bits of a particular verifiable credential to be set upon deletion of that verifiable credential, such that any sort of status check for the deleted credential fails, and use of the credential is thereby halted, without immediately making the holder aware of these status changes. This can lead to frustration and confusion when the holder later attempts to use the credential for a purpose they deem to be valid.
         </li>
         <li value="39">
           <a href="threat-model/index.html#t39-large-payload-triggers-denial-of-service-dos">
@@ -4021,31 +4111,15 @@ Downstream consumer webhooks or internal endpoints process calls slowly, filling
         </li>
       </ol>
     </section>
-
-    <section class="notoc">
-      <h3>Security Considerations</h4>
-      <p>
-  W3C is migrating to a holistic threat modelling approach and is in the process
-  of deprecating the Security Considerations sections in new specifications.
-  Please refer to Appendix [[[#threat-model]]] for documentation related to
-  security considerations.
-      </p>
-    </section>
-
-    <section class="notoc">
-      <h3>Privacy Considerations</h4>
-      <p>
-  W3C is migrating to a holistic threat modelling approach and is in the process
-  of deprecating the Privacy Considerations sections in new specifications. Please
-  refer to Appendix [[[#threat-model]]] for documentation related to privacy
-  considerations.
-      </p>
-    </section>
   </section>
 
   <section class="appendix">
     <h2>Privacy Considerations</h2>
     <p>
+W3C is migrating to a holistic threat modelling approach and is in the process
+of deprecating the Privacy Considerations sections in new specifications. Please
+refer to Appendix [[[#threat-model]]] for documentation related to privacy
+considerations.
     </p>
 
     <section>
@@ -4134,6 +4208,10 @@ ecosystem.
   <section class="appendix">
     <h2>Security Considerations</h2>
     <p>
+W3C is migrating to a holistic threat modelling approach and is in the process
+of deprecating the Security Considerations sections in new specifications.
+Please refer to Appendix [[[#threat-model]]] for documentation related to
+security considerations.
     </p>
 
     <section>
@@ -4192,34 +4270,6 @@ integrity proof|proofs=] unless the wallet has implemented the procedures for
 deriving a proof. It is vital that a wallet not present a base proof by
 accident, as it might include information that is secret to the [=holder=].
       </p>
-
-      <p>
-        A <a href="threat-model/index.html">threat model for the VCALM specification</a> has been created
-        based on a use case of a first responder onboarding themselves to a new incident. This use case was chosen because it could be simplified
-        to detail the issuance of a [=verifiable credential=] for the particular incident, predicated on the [=verification=] of an existing emergency
-        responder credential. This enabled the data flow diagram in the threat model to detail both the [=verification=] and issuance steps, in the
-        same workflow.
-      </p>
-
-    <section class="notoc">
-        <h3>Security Considerations</h4>
-        <p>
-          W3C is migrating to a holistic threat modelling approach and is in the process
-          of deprecating the Security Considerations sections in new specifications.
-          Please refer to Appendix [[[#threat-model]]] for documentation related to
-          security considerations.
-        </p>
-      </section>
-
-      <section class="notoc">
-        <h3>Privacy Considerations</h4>
-        <p>
-          W3C is migrating to a holistic threat modelling approach and is in the process
-          of deprecating the Privacy Considerations sections in new specifications. Please
-          refer to Appendix [[[#threat-model]]] for documentation related to privacy
-          considerations.
-        </p>
-      </section>
     </section>
   </section>
 

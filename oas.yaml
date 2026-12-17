@@ -202,6 +202,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow not found
         "500":
           description: Internal Error
   /workflows/{localWorkflowId}/exchanges:
@@ -247,6 +249,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow not found
         "500":
           description: Internal Error
   /workflows/{localWorkflowId}/exchanges/{localExchangeId}:
@@ -276,6 +280,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow or exchange not found
         "500":
           description: Internal Error
     post:
@@ -287,10 +293,7 @@ paths:
         to continue the exchange.
       tags:
         - Credentials
-      security:
-        - networkAuth: []
-        - oAuth2: []
-        - zCap: []
+      security: []
       operationId: participateInExchange
       description: Participate in an exchange. Posting an empty body will start the exchange or return what the exchange is expecting to complete the next step.
       x-expectedCaller: Anyone
@@ -314,6 +317,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow or exchange not found
         "500":
           description: Internal Error
   /workflows/{localWorkflowId}/exchanges/{localExchangeId}/protocols:
@@ -321,10 +326,7 @@ paths:
       summary: Gets the supported protocols for interacting with a specific exchange.
       tags:
         - Exchanges
-      security:
-        - networkAuth: []
-        - oAuth2: []
-        - zCap: []
+      security: []
       operationId: getSupportedProtocolsConfiguration
       description: Gets the supported protocols for interacting with a specific exchange.
       x-expectedCaller:
@@ -345,6 +347,8 @@ paths:
           description: Invalid input
         "401":
           description: Not Authorized
+        "404":
+          description: Workflow or exchange not found
         "500":
           description: Internal Error
   /workflows/{localWorkflowId}/exchanges/{localExchangeId}/request:
@@ -352,10 +356,7 @@ paths:
       summary: Gets the current VPR for an exchange.
       tags:
         - Exchanges
-      security:
-        - networkAuth: []
-        - oAuth2: []
-        - zCap: []
+      security: []
       operationId: getCurrentExchangeVpr
       description: Gets the current VPR for an exchange (if available). This might be a useful endpoint for integration with the DC API. Processing this request SHOULD not advance the exchange to a new step nor perform any state-changing side effects, such as credential issuance.
       x-expectedCaller: Anyone with provided URL
@@ -370,6 +371,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GetCurrentExchangeVprResponse"
+        "404":
+          description: Workflow or exchange not found
         "500":
           description: Internal Error
   /credentials/{id}:
@@ -414,7 +417,7 @@ paths:
         - networkAuth: []
         - oAuth2: []
         - zCap: []
-      summary: Deletes a credential or verifiable credential by ID. To delete a credential that does not have credential.id set but has an associated credentialId value, pass credentialId instead.
+      summary: Deletes a credential or verifiable credential by ID. This ID should be the URL component encoding of the ID that is resolved from the <code>options.credentialId</code> specification in the <a href="#issue-credential">issuance endpoint<a href="#issue-credential">.
       x-expectedCaller:
         - Issuer Coordinator
         - Holder Coordinator
@@ -962,6 +965,25 @@ components:
       properties:
         IssueCredentialResponse:
           $ref: "./components/VerifiableCredentialResponse.yml#/components/schemas/VerifiableCredentialResponse"
+    CredentialTemplateItem:
+      type: object
+      additionalProperties: false
+      description: A template for credential issuance. The <code>template</code> string SHOULD render to an object containing a <code>credential</code> field, which holds the credential template, and (optionally) an <code>options</code> field, which holds important credential issuing parameters (this is the format of the request body that is sent to <code>POST /credentials/issue</code>).
+      properties:
+        id:
+          type: string
+          description: The ID of the credential template.
+        type:
+          type: string
+          description: The type of credential template (e.g., "jsonata").
+          example: jsonata
+        template:
+          type: string
+          description: The credential template.
+    CredentialTemplateArray:
+      type: array
+      items:
+        $ref: "#/components/schemas/CredentialTemplateItem"
     CreateWorkflowRequest:
       type: object
       additionalProperties: false
@@ -988,23 +1010,7 @@ components:
                   type: string
                   description: OAuth2 issuer config URL.
         credentialTemplates:
-          type: array
-          description: One or more templates for credential issuance. The <code>template</code> string should render to an object containing a <code>credential</code> field, which holds the credential template, and (optionally) an <code>options</code> field, which holds important credential issuing parameters (this is the format of the request body that is sent to <code>POST /credentials/issue</code>). Passing <code>credentialTemplates</code> is OPTIONAL.
-          items:
-            type: object
-            properties:
-              id:
-                type: string
-                description: The ID of the template.
-              type:
-                type: string
-                description: The type of template.
-                # Other options are possible
-                enum:
-                  - "jsonata"
-              template:
-                type: string
-                description: The template itself.
+          $ref: "#/components/schemas/CredentialTemplateArray"
         steps:
           type: object
           description: One or more steps required to complete an exchange on the workflow. Passing the steps object is REQUIRED. The keys are one or more step names, where each STEP_NAME is replaced by the name of a step (such as <code>request-employee-id</code>), and the values are step configurations.
@@ -1037,17 +1043,7 @@ components:
                   type: string
                   description: OAuth2 issuer config URL.
         credentialTemplates:
-          type: array
-          description: One or more templates for credential issuance. The <code>template</code> string should render to an object containing a <code>credential</code> field, which holds the credential template, and (optionally) an <code>options</code> field, which holds important credential issuing parameters (this is the format of the request body that is sent to <code>POST /credentials/issue</code>). Passing <code>credentialTemplates</code> is OPTIONAL.
-          items:
-            type: object
-            properties:
-              type:
-                type: string
-                description: The type of template.
-              template:
-                type: string
-                description: The template itself.
+          $ref: "#/components/schemas/CredentialTemplateArray"
         steps:
           type: object
           description: One or more steps required to complete an exchange on the workflow. The keys are one or more step names, where each STEP_NAME is replaced by the name of a step (such as <code>request-employee-id</code>), and the values are step configurations.
@@ -1087,7 +1083,9 @@ components:
             - verifiablePresentation
           properties:
             verifiablePresentation:
-              $ref: "./components/VerifiablePresentation.yml#/components/schemas/VerifiablePresentation"
+              oneOf:
+                - $ref: "./components/VerifiablePresentation.yml#/components/schemas/VerifiablePresentation"
+                - $ref: "./components/EnvelopedVerifiablePresentation.yml#/components/schemas/EnvelopedVerifiablePresentation"
             referenceId:
               type: string
               description: When the server previously sent a referenceId, the client SHOULD include it here to aid debugging and message correlation. The value SHOULD be a <code>urn:uuid</code> value.
@@ -1097,9 +1095,11 @@ components:
           properties:
             verifiablePresentation:
               type: array
-              description: The Verifiable Presentations that the client sends to the server.
+              description: The Verifiable Presentations that the client sends to the server. Items MAY be enveloped, including JWT JWE compact serializations when acceptedEncryption was advertised on the VPR.
               items:
-                $ref: "./components/VerifiablePresentation.yml#/components/schemas/VerifiablePresentation"
+                oneOf:
+                  - $ref: "./components/VerifiablePresentation.yml#/components/schemas/VerifiablePresentation"
+                  - $ref: "./components/EnvelopedVerifiablePresentation.yml#/components/schemas/EnvelopedVerifiablePresentation"
             referenceId:
               type: string
               description: If the server previously sent a referenceId, the client SHOULD include it here to aid debugging and message correlation. The value SHOULD be a <code>urn:uuid</code> value.
@@ -1163,7 +1163,9 @@ components:
             - verifiablePresentation
           properties:
             verifiablePresentation:
-              $ref: "./components/VerifiablePresentation.yml#/components/schemas/VerifiablePresentation"
+              oneOf:
+                - $ref: "./components/VerifiablePresentation.yml#/components/schemas/VerifiablePresentation"
+                - $ref: "./components/EnvelopedVerifiablePresentation.yml#/components/schemas/EnvelopedVerifiablePresentation"
             referenceId:
               type: string
               description: An optional identifier to correlate exchange messages. A server MAY include this value; if present, the client SHOULD include it in its next message. The value SHOULD be a <code>urn:uuid</code> value.
@@ -1173,9 +1175,11 @@ components:
           properties:
             verifiablePresentation:
               type: array
-              description: The Verifiable Presentations that the server sends to the client.
+              description: The Verifiable Presentations that the server sends to the client. Items MAY be enveloped, including JWT JWE compact serializations when acceptedEncryption was advertised on the VPR.
               items:
-                $ref: "./components/VerifiablePresentation.yml#/components/schemas/VerifiablePresentation"
+                oneOf:
+                  - $ref: "./components/VerifiablePresentation.yml#/components/schemas/VerifiablePresentation"
+                  - $ref: "./components/EnvelopedVerifiablePresentation.yml#/components/schemas/EnvelopedVerifiablePresentation"
             referenceId:
               type: string
               description: An optional identifier to correlate exchange messages. A server MAY include this value; if present, the client SHOULD include it in its next message. The value SHOULD be a <code>urn:uuid</code> value.
@@ -1276,7 +1280,8 @@ components:
       properties:
         type:
           type: string
-          description: The type of template.
+          description: The type of step template.
+          example: jsonata
         template:
           type: string
           description: The step template.
@@ -1340,14 +1345,14 @@ components:
                 properties:
                   credentialTemplateId:
                     type: string
-                    description: The ID of the item in workflow.credentialTemplates that captures the schema of a credential that is issued in a step.
+                    description: The ID of the item in a workflow's <code>credentialTemplates</code> property that captures the schema of a credential that is issued in a step.
               - type: object
                 required:
                   - credentialTemplateIndex
                 properties:
                   credentialTemplateIndex:
                     type: string
-                    description: The index of the item in workflow.credentialTemplates that captures the schema of a credential that is issued in a step.
+                    description: The index of the item in a workflow's <code>credentialTemplates</code> property that captures the schema of a credential that is issued in a step.
             additionalProperties: false
         presentationSchema:
           oneOf:

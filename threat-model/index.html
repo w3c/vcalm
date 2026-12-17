@@ -106,15 +106,12 @@
   <script src="threats/t19-interaction-urls-leak-personal-ips.js"></script>
   <script src="threats/t20-exchange-state-leaked-to-coordinator-frontend.js"></script>
   <script src="threats/t21-dos-for-exchange-state-polling.js"></script>
-  <script src="threats/t22-misconfigured-issuer-instance.js"></script>
-  <script src="threats/t23-misconfigured-status-instance.js"></script>
-  <script src="threats/t24-misconfigured-verifier-instance.js"></script>
+  <script src="threats/t22-misconfigured-component-instance.js"></script>
   <script src="threats/t25-failure-to-validate-verifier-results-and-semantic-contexts.js"></script>
-  <script src="threats/t26-misconfigured-workflow-instance.js"></script>
   <script src="threats/t27-workflow-variables-allow-workflow-template-to-be-misused.js"></script>
   <script src="threats/t28-callback-urls-during-workflows-slow-to-respond.js"></script>
   <script src="threats/t29-ecosystem-gatekeeping-in-the-name-of-security-or-privacy.js"></script>
-  <script src="threats/t41-issuance-request-and-or-delivery-made-by-third-party.js"></script>
+  <script src="threats/t30-issuance-request-and-or-delivery-made-by-third-party.js"></script>
   <script src="threats/t31-unintended-data-leak-due-to-third-party-processing.js"></script>
   <script src="threats/t32-malicious-entity-acts-on-behalf-of-incapable-party.js"></script>
   <script src="threats/t33-verifier-phones-home-about-specific-verifiable-credential.js"></script>
@@ -122,10 +119,10 @@
   <script src="threats/t35-interaction-url-does-not-use-https.js"></script>
   <script src="threats/t36-deletion-request-only-results-in-partial-deletion-of-credential.js"></script>
   <script src="threats/t37-credential-deletion-violates-legal-regulation.js"></script>
-  <script src="threats/t38-mishandled-status-information-upon-credential-deletion-reveals-information.js"></script>
+  <script src="threats/t38-mishandled-status-information-upon-credential-deletion-breaks-verification.js"></script>
   <script src="threats/t39-large-payload-triggers-denial-of-service-dos.js"></script>
   <script src="threats/t40-improper-credential-validation-leads-to-security-vulnerabilities.js"></script>
-  <script src="threats/t41-shoulder-surfed-interaction-url.js"></script>
+  <script src="threats/t41-shoulder-surfed-interaction-url-enables-cross-device-pickup.js"></script>
 </head>
 
 <body>
@@ -245,7 +242,7 @@
         depending on how and where the user attempts to make use<br>of it.
       </p>
       <h3 id="user-story">User Story</h3>
-        <p>The below user story was the framework used in creating the DFD below.</p>
+        <p>The below user story was the framework used in creating the Data Flow Diagram (DFD) below.</p>
           <ol>
           <li>First Responder Flow:  <ol>
           <li>Sachin has a credential issued by his state, the State of Newtopia, that denotes him as a certified EMT in the State of Newtopia.  </li>
@@ -281,6 +278,7 @@
       <h3 id="threat-model-data-flow-diagram">
           Data Flow Diagram for VCALM Threat Model
       </h3>
+        <p>For more details on the visual language used in the below DFD see <a data-cite="threat-modeling-guide/#a11-visual-language">Threat Modeling Guide: Appendix A1.1</a></p>
       <figure id="vcalm-threat-model">
         <img src="vcalm-threat-model.png">
         <figcaption>Data Flow Diagram for VCALM Threat Model
@@ -310,11 +308,11 @@
           interaction URL, which returns to the incident coordinator, and retrieves the <strong>protocol object</strong> (<a>D4</a>)
           that advertises the set of available <strong>interaction protocols</strong> (<a>F6</a>).
           Once the <strong>wallet coordinator</strong> (<a>P1</a>) has the set of available protocols, it selects the protocol that
-          best fits the current interaction. For this exploration, it selects the VC API, but in fullness it could select from
+          best fits the current interaction. For this exploration, it selects the <a data-cite="VCALM#workflows-and-exchanges">VC API</a>, but in fullness it could select from
           any of the available interaction protocols advertised, such as the inviteRequest protocol, and there are no restrictions
-          on the protocols object that limits the set of advertised interaction protocols.
+          on the [=protocol object=] that limits the set of advertised interaction protocols.
         </p>
-        <p>After selecting the VC API from the available set of protocols, Sachin’s wallet uses the provided
+        <p>After selecting the <a data-cite="VCALM#workflows-and-exchanges">VC API</a> from the available set of protocols, Sachin’s wallet uses the provided
           <strong>exchange URL</strong> (<a>D9</a>) to contact the State of Utopia Incident Command’s <strong>[=workflow service=]</strong> (<a>P5</a>) (<a>F7</a>).
           The [=workflow service=] then, according to this particular workflow, generates a verifiable presentation request (VPR) to
           request proof of <strong>EMT certification</strong> (<a>D5</a>) and uses the exchange to return the VPR to Sachin’s wallet coordinator (<a>F8</a>).
@@ -613,7 +611,7 @@
             <td>
               The URL generated by the coordinator process (<a>P4</a>) that can be sent over any mutually supported transport
               layer–HTTP, digital QR Code, physical QR code, NFC–that, when resolved, results in the retrieval of a
-              protocols object (<a>D4</a>) that advertises protocol options for the requested interaction.
+              [=protocol object=] (<a>D4</a>) that advertises protocol options for the requested interaction.
             </td>
           </tr>
           <tr>
@@ -624,7 +622,7 @@
             </td>
           </tr>
           <tr>
-            <td class="left"><dfn data-lt="D4|D4 Protocols Object|Protocols Object">D4 Protocols Object</dfn></td>
+            <td class="left"><dfn data-lt="D4|D4 Protocol Object|Protocol Object">D4 Protocol Object</dfn></td>
             <td>
               The JSON object that is retrieved via a particular interaction URL (<a>D2</a>) that contains a list of available protocols as
               well as the associated URL to reach out to to start the particular interaction with the specified protocol.

@@ -81,6 +81,52 @@ components:
           description: A domain, intended to prevent replay attacks, provided by the requester that is typically expected to be included in the Verifiable Presentation response.
           items:
             type: string
+        "acceptedEncryption":
+          type: object
+          description: >
+            Public keys provided by the requester, which the holder can use to
+            encrypt the verifiable presentation (and any contained verifiable
+            credentials); <code>required</code> says whether encryption is
+            required. Encrypted responses are expressed
+            as an EnvelopedVerifiablePresentation or
+            EnvelopedVerifiableCredential whose <code>id</code> is a
+            <code>data:</code> URL with media type <code>application/jwt</code>
+            carrying a JSON Web Encryption compact serialization (five
+            dot-delimited segments).
+          required:
+            - required
+            - jwks
+          properties:
+            required:
+              type: boolean
+              description: >
+                If <code>true</code>, the holder MUST encrypt the response
+                using one of the provided keys. If <code>false</code>, the
+                holder MAY send an unencrypted verifiable presentation.
+            jwks:
+              type: array
+              minItems: 1
+              description: >
+                One or more public JSON Web Keys with which the holder
+                might encrypt the response. Private key material MUST
+                NOT be included.
+              items:
+                type: object
+                additionalProperties: true
+                description: A public JSON Web Key (JWK).
+                properties:
+                  kty:
+                    type: string
+                  kid:
+                    type: string
+                  use:
+                    type: string
+                  crv:
+                    type: string
+                  x:
+                    type: string
+                  y:
+                    type: string
         "interact":
           type: array
           description: A list of interaction mechanisms that are supported by the server.
@@ -99,46 +145,46 @@ components:
                   "serviceEndpoint":
                     type: string
                     description: A URL that can be used for interacting with the service for the purpose of responding to the Verifiable Presentation Request.
-          "credentialOffer":
-            type: array
-            description: An optional parameter that informs a recipient which potential VC(s) might be issued if the VPR is responded to. A responder can also use this to provide their own VPR with preferential constraints on the VC(s) they would prefer to receive.
-            items:
-              type: object
-              properties:
-                "mediaType":
-                  type: string
-                  description: The media type of the credential format.
-                  example: [{"mediaType": "application/vc"}]
-                "group":
-                  type: string
-                  description: Optional group identifier for logical AND/OR operations when offering a set of credentials.
-                "credential":
-                  type: object
-                  description: A minimally contextualized set of type information that informs the recipient what is being offered.
-                  properties:
-                    "@context":
-                      type: array
-                      description: The JSON-LD context of the credential.
-                      items:
-                        type: string
-                    "type":
-                      type: array
-                      description: The JSON-LD type of the credential.
-                      items:
-                        type: string
-                    "proof":
-                      type: array
-                      description: Results, if any, of verifying the proof objects.
-                      items:
-                        type: object
-                        description: Information about the proofs used by the VC being described.
-                        properties:
-                          "type":
-                            type: string
-                            description: The type of proof that will be used. 
-                          "cryptosuite":
-                            type: string
-                            description: The cryptosuite used by the proof. 
+        "credentialOffer":
+          type: array
+          description: An optional parameter that informs a recipient which potential VC(s) might be issued if the VPR is responded to. A responder can also use this to provide their own VPR with preferential constraints on the VC(s) they would prefer to receive.
+          items:
+            type: object
+            properties:
+              "mediaType":
+                type: string
+                description: The media type of the credential format.
+                example: [{"mediaType": "application/vc"}]
+              "group":
+                type: string
+                description: Optional group identifier for logical AND/OR operations when offering a set of credentials.
+              "credential":
+                type: object
+                description: A minimally contextualized set of type information that informs the recipient what is being offered.
+                properties:
+                  "@context":
+                    type: array
+                    description: The JSON-LD context of the credential.
+                    items:
+                      type: string
+                  "type":
+                    type: array
+                    description: The JSON-LD type of the credential.
+                    items:
+                      type: string
+                  "proof":
+                    type: array
+                    description: Results, if any, of verifying the proof objects.
+                    items:
+                      type: object
+                      description: Information about the proofs used by the VC being described.
+                      properties:
+                        "type":
+                          type: string
+                          description: The type of proof that will be used. 
+                        "cryptosuite":
+                          type: string
+                          description: The cryptosuite used by the proof. 
       example:
         {
           "query": [{
@@ -181,6 +227,17 @@ components:
               }]
             }
           }],
+          "acceptedEncryption": {
+            "required": false,
+            "jwks": [{
+              "kty": "EC",
+              "crv": "P-256",
+              "use": "enc",
+              "kid": "ex-enc-1",
+              "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+              "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM"
+            }]
+          },
           "interact": {
             "service": [{
               "type": "UnmediatedPresentationService2021",
