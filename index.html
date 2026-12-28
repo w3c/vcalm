@@ -1608,7 +1608,8 @@ The "query by example" credential query format is designed to enable developers
 to easily request the [=claims=] that they need from one or more [=verifiable
 credentials=], to enable a particular business process. The query can also
 specify other information, such as one or more [=issuers=] that are trusted by
-the [=verifier=].
+the [=verifier=]. Every exchange participant SHOULD support the `QueryByExample` query,
+regardless of whether it is featured in messages within an exchange.
         </p>
 
         <p>
@@ -3507,7 +3508,9 @@ being to use specific software that understands how to process [=interaction URL
         </p>
 
         <p>
-Below is a table of interaction protocols that are supported today.
+Every workflow service implementation MUST support the `vcapi` protocol,
+regardless of whether it is featured in every interaction protocol response.
+Below is a table of all the interaction protocols that are supported today.
 There is broad interest in extracting this table into a separate
 document as a dependency of this specification. The reasoning behind
 this interest is that the idea of a generic, extensible, reference
