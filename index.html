@@ -1279,6 +1279,9 @@ The following APIs are defined for issuing a Verifiable Credential:
         <h4>Issue Credential</h4>
         <p>
 This endpoint is used to issue a [=verifiable credential=].
+(Refer to <a href="#accessibility-considerations">
+Accessibility Considerations</a> for guidance on how to
+accessibly design credentials.)
         </p>
 
         <p class="note" title="Issued credential media types">
@@ -1672,7 +1675,9 @@ The <code>credentialQuery</code> object supports the following properties:
             <td>
 An OPTIONAL [=string=] that provides a human-readable explanation for why
 the credential is being requested. This MAY be displayed to the [=holder=]
-by their software.
+by their software. (Refer to <a href="#accessibility-considerations">
+Accessibility Considerations</a> for guidance on how to accessibly render
+user-facing content.)
             </td>
           </tr>
           <tr>
@@ -2166,7 +2171,10 @@ Within a specific query type, an "OR" operation can be applied by providing
     <section>
       <h3>Presenting</h3>
       <p>
-The following APIs are defined for presenting a Verifiable Credential:
+The following APIs are defined for presenting a [=Verifiable Credential=]
+(Refer to <a href="#accessibility-considerations">
+Accessibility Considerations</a> for guidance on how to
+accessibly present credentials.):
       </p>
 
       <table class="simple api-summary-table"
@@ -3357,7 +3365,9 @@ expressed as a QR code according to [[[ISO18004]]]. To ensure broad
 interoperability, the length of the [=interaction URL=] SHOULD be as short as
 possible, SHOULD NOT exceed 400 alphanumeric characters, and MUST NOT exceed
 4,296 alphanumeric characters. An example of an interaction QR code can be found
-below:
+below (Refer to <a href="#accessibility-considerations">
+Accessibility Considerations</a> for guidance on how to
+accessibly render interaction QR codes.):
         </p>
 
         <figure id="interaction-qr-code">
@@ -3863,6 +3873,85 @@ object MUST be set to `false`; if no errors are included, it MUST be set to
         A client can signal to a VCALM service that it would like to receive data in a particular language from one of the HTTP APIs defined in this specification by including the Accept-Language header in their request.
         Service implementers are encouraged to support this localization mechanism for languages that are predominant in the regions where they expect their constituents to reside.
         Nonetheless, clients are advised to handle data returned in an unexpected language, as inclusion of the Accept-Language header does not guarantee that the server will respond in a requested language, an extant risk that exists across the web today, predating the publication of this specification.
+      </p>
+    </section>
+  </section>
+
+  <section class="appendix informative">
+    <h2>Accessibility Considerations</h2>
+    <p>This section provides useful accessibility guidance for practitioners implementing this specification.</p>
+
+    <section>
+      <h3>User-Facing Content</h3>
+      <p>
+        There are a few features with user-facing content in VCALM that SHOULD
+        be rendered with standard accessibility considerations.
+      </p>
+      <p>
+        For wallet implementers, special care is needed for the rendering of
+        <a href="#query-by-example">Query by Example</a> VPR queries.
+        Specifically, wallet software SHOULD apply standard accessibility
+        considerations when rendering the `reason` for the query and the
+        disclosure of which information will be shared in the presentation.
+      </p>
+      <p>
+        For service implementers, special care is needed for rendering and
+        and redirecting associated with error handling. Specifically, services
+        SHOULD apply standard accessibility considerations whenever rendering the
+        [=ProblemDetails=] for an error and whenever redirecting an exchange participant
+        to the instructive HTML document returned from an improper [=interaction URL=] request.
+        The same consideration should be applied to the `purpose` property
+        in the `inviteRequest.inviteResponse` property of the `variables`
+        in an exchange.
+      </p>
+    </section>
+
+    <section>
+      <h3>Expiration Date Guidance</h3>
+      <p>
+        Expiration dates are important for conveying internally and externally
+        when a piece of data ceases to be valid. There are a few cases where
+        this is relevant. The first is the `validUntil` property on a VC.
+        The second point of relevance is the `expires` property on an exchange.
+        In both of these cases, it is important that the wallet and coordinator
+        indicate when this time is nearing and when it is reached. For the
+        `expires` property in particular, workflow service implementers are
+        encouraged to establish a reasonable time limit for engaging in a
+        credential workflow without exposing them unduly to potential discovery
+        of exchange URLs, which are capability URLs. To accomplish this,
+        implementers are expected to create ephemeral exchanges at the point
+        when the holder initiates an interaction, so that the expiration date
+        and time accurately capture the exchange time window intended by the
+        system administrators.
+      </p>
+    </section>
+
+    <section>
+      <h3>Credential Accessibility</h3>
+      <p>
+        When system administrators design credential templates for issuance workflows,
+        they SHOULD take care to observe standard accessibility protocols. The best
+        guidance for this exercise can be found in the
+        <a href="https://w3c.github.io/vc-data-model/#accessibility-considerations">
+          accessibility section of the Verifiable Credentials Data Model (VCDM)
+        </a>.
+        Additionally, issuers SHOULD avoid issuing credentials in a way where
+        accessibility-bearing properties could be stripped
+        (e.g., an `issuer.image` value without an `issuer.name` value).
+        Finally, holders SHOULD avoid disclosing such fields, regardless of whether
+        or not the credential format supports it.
+      </p>
+    </section>
+
+    <section>
+      <h3>QR Code Guidance</h3>
+      <p>
+        In <a href="#initiating-interactions">Initiating Interactions</a>,
+        a new URL format is defined and coordinator app developers are
+        encouraged to embed URLs of this format in a QR code for cross-device
+        credential interactions. However, it is important that the raw URL
+        option is always made available for the benefit of holders with
+        stringent accessibility needs.
       </p>
     </section>
   </section>
