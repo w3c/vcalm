@@ -1546,7 +1546,7 @@ components:
           example: https://website.example/checkout/8372974
         purpose:
           type: string
-          description: A reason for the interaction that is human readable and usable in a concent interaction with the user recieving the inviteResponse object.
+          description: A reason for the interaction that is human readable and usable in a consent interaction with the user receiving the inviteResponse object.
           example: "Checkout at ShopCo"
         referenceId:
           type: string
