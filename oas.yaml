@@ -1056,7 +1056,7 @@ components:
       properties:
         expires:
           type: string
-          description: The date and time (expressed as an XML Schema dateTimeStamp) that the exchange expires.
+          description: The date and time (expressed as an XML Schema dateTimeStamp) that the exchange expires. (Refer to <a href="#accessibility-considerations">Accessibility Considerations</a> for guidance on how to accessibly design and render expiration dates.)
         variables:
           $ref: "#/components/schemas/CreateExchangeVariables"
         openId:
@@ -1253,7 +1253,7 @@ components:
           description: A sequence number for the exchange. Set to 0 on creation.
         expires:
           type: string
-          description: The date and time (expressed as an XML Schema dateTimeStamp) that the exchange expires.
+          description: The date and time (expressed as an XML Schema dateTimeStamp) that the exchange expires. (Refer to <a href="#accessibility-considerations">Accessibility Considerations</a> for guidance on how to accessibly design and render expiration dates.)
         step:
           type: string
           description: The current step in the exchange.
