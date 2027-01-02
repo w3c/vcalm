@@ -20,10 +20,10 @@ components:
           description: URL identifying the type of problem.
         title:
           type: object
-          description: Short but specific human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> for the problem. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization.)
+          description: Short but specific human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> for the problem. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization and <a href="#accessibility-considerations">Accessibility Considerations</a> for guidance on how to accessibly render user-facing content.)
         detail:
           type: object
-          description: Longer human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> for the problem. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization.)
+          description: Longer human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> for the problem. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization and <a href="#accessibility-considerations">Accessibility Considerations</a> for guidance on how to accessibly render user-facing content.)
       example: { 
         "type": "https://www.w3.org/TR/vc-data-model#PARSING_ERROR", 
         "title": "PARSING_ERROR", 

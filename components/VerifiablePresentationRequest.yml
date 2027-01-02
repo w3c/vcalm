@@ -33,7 +33,7 @@ components:
                 properties:
                   "reason":
                     type: object
-                    description: A human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> explaining why the credential is being requested. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization.)
+                    description: A human-readable <a href="https://w3c.github.io/vc-data-model/#dfn-language-value-object">language value object</a> explaining why the credential is being requested. (Refer to <a href="#internationalization-considerations">Internationalization Considerations</a> for comprehensive guidance on localization and <a href="#accessibility-considerations">Accessibility Considerations</a> for guidance on how to accessibly render user-facing content.)
                   "example":
                     type: object
                     description: An example of the credential being requested.
